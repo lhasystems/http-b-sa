@@ -10,6 +10,7 @@
 #include <stdint.h>
 #include <stdlib.h>
 
+#include "app_http.h"
 /* BACnet Stack defines - first */
 #include "bacnet/bacdef.h"
 /* BACnet Stack core API */
@@ -98,11 +99,13 @@ static void BACnet_Smart_Actuator_Task_Handler(void *context)
     float percent = 0.0f, change = 0.0f;
 
     (void)context;
-    if (mstimer_expired(&Actuator_Update_Timer)) {
+    if (mstimer_expired(&Actuator_Update_Timer))
+    {
         mstimer_reset(&Actuator_Update_Timer);
         /* simulate an internal software program,
            and update the BACnet object values */
-        if (Analog_Output_Out_Of_Service(Actuator_Instance)) {
+        if (Analog_Output_Out_Of_Service(Actuator_Instance))
+        {
             return;
         }
         percent = Analog_Output_Present_Value(Actuator_Instance);
@@ -123,12 +126,17 @@ int main(void)
     bacnet_basic_init_callback_set(BACnet_Smart_Actuator_Init_Handler, NULL);
     bacnet_basic_task_callback_set(BACnet_Smart_Actuator_Task_Handler, NULL);
     bacnet_basic_init();
-    for (;;) {
+    http_app_init();
+    for (;;)
+    {
         k_sleep(K_MSEC(CONFIG_BACNET_BASIC_SERVER_KSLEEP));
         bacnet_basic_task();
-        if (port_initialized) {
+        if (port_initialized)
+        {
             bacnet_port_task();
-        } else {
+        }
+        else
+        {
             port_initialized = bacnet_port_init();
         }
     }
